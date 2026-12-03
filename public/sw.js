@@ -1,7 +1,7 @@
-const cacheName = 'ora-14';
+const cacheName = 'ora-17';
 const assets = '/assets/9';
 const shell = [
-  '/', `${assets}/styles.css`, `${assets}/dashboard-tools.css?v=3`, `${assets}/focus-ui.mjs?v=3`,
+  '/', `${assets}/styles.css?v=4`, `${assets}/dashboard-tools.css?v=4`, `${assets}/focus-ui.mjs?v=3`,
   `${assets}/timer.mjs`, `${assets}/account-ui.mjs`, `${assets}/tools-ui.mjs`, `${assets}/workspace-ui.mjs`,
   `${assets}/manifest.webmanifest`,
   '/montagne.webp', '/icon-192.png', '/icon-512.png',
