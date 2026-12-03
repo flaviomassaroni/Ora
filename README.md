@@ -17,6 +17,8 @@ Run the test suite with `node --test`.
 ## Personal workspace
 
 - **Endless** opens directly to the local clock with seconds. Choose **Pomodoro** in the bottom bar for configurable focus and break sessions. Reopening the dashboard restores a running or paused Pomodoro.
+- **Focus mode** opens a black screen for 5 minutes or a custom duration up to 180 minutes. You can play local music during the session. The screen returns to the dashboard when time is up. Press Esc or tap twice to leave early.
+- **Quotes** in Settings lets you choose a preset, save your own quote, or hide the dashboard quote. Quotes are saved in the current browser.
 - **Account** supports registration and sign-in with a username and password. Sign in to the same account on the same server from multiple browsers to sync statistics. Offline sessions sync when your browser reconnects. You can import guest statistics collected on the current browser.
 - **Statistics** shows sessions, focus minutes, and break minutes for today, the last 7 days, or the last 30 days.
 - **Tasks** and **Notes** are saved in the current browser. The task list counts open tasks and shows completion progress. The notepad counts words and characters.

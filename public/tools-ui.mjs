@@ -115,13 +115,16 @@ export function setupTools({ element, read, write, notice }) {
     }
   }
 
-  element('music-files').addEventListener('change', (event) => {
-    const files = [...event.target.files];
-    if (!files.length) return;
+  function loadTracks(files, autoplay) {
+    if (!files.length) return false;
     tracks = files;
     trackSelect.replaceChildren(...tracks.map((file, index) => new Option(file.name, index)));
     element('music-player').hidden = false;
-    loadTrack(0, true);
+    loadTrack(0, autoplay);
+    return true;
+  }
+  element('music-files').addEventListener('change', (event) => {
+    loadTracks([...event.target.files], true);
   });
   trackSelect.addEventListener('change', () => loadTrack(Number(trackSelect.value), !audio.paused));
   loop.addEventListener('change', applyLoop);
@@ -160,4 +163,5 @@ export function setupTools({ element, read, write, notice }) {
 
   renderTasks();
   noteCount();
+  return { loadTracks };
 }

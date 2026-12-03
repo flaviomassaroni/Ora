@@ -1,6 +1,7 @@
 import { changeTimer, defaults, newTimer, phases, remainingTime, settleTimer, validDurations } from './timer.mjs';
 import { dayKey, setupAccount } from './account-ui.mjs';
 import { setupTools } from './tools-ui.mjs';
+import { setupQuietFocus, setupQuotes } from './workspace-ui.mjs';
 
 const element = (id) => document.getElementById(id);
 const localKey = 'ora-personale';
@@ -66,7 +67,7 @@ function notice(id, message = '') {
 }
 
 function playChime() {
-  if (audioContext?.state !== 'running') return;
+  if (element('quiet-screen').open || audioContext?.state !== 'running') return;
   const start = audioContext.currentTime;
   const tone = audioContext.createOscillator();
   const volume = audioContext.createGain();
@@ -475,7 +476,8 @@ const localTools = {
   write: (key, value) => writeStored(localStorage, key, value),
 };
 const account = setupAccount({ ...localTools, request, guestDays: () => local.days, onChange: render });
-setupTools(localTools);
+const { loadTracks } = setupTools(localTools);
+setupQuotes(localTools);
 void account.restore();
 
 const requestedRoom = roomId(location.href);
@@ -486,6 +488,11 @@ if (requestedRoom && savedRoom?.id === requestedRoom && savedRoom.token) {
 } else if (requestedRoom) {
   openRoomForm('join', location.href);
 }
+setupQuietFocus({
+  ...localTools, loadTracks,
+  readSession: (key) => readStored(sessionStorage, key),
+  writeSession: (key, value) => writeStored(sessionStorage, key, value),
+});
 render();
 setInterval(render, 250);
 setInterval(refreshRoom, 2500);

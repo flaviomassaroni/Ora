@@ -1,8 +1,8 @@
-const cacheName = 'ora-5';
-const assets = '/assets/4';
+const cacheName = 'ora-6';
+const assets = '/assets/5';
 const shell = [
   '/', '/styles.css', `${assets}/dashboard-tools.css`, `${assets}/focus-ui.mjs`,
-  `${assets}/timer.mjs`, `${assets}/account-ui.mjs`, `${assets}/tools-ui.mjs`,
+  `${assets}/timer.mjs`, `${assets}/account-ui.mjs`, `${assets}/tools-ui.mjs`, `${assets}/workspace-ui.mjs`,
   `${assets}/manifest.webmanifest`,
   '/montagne.webp', '/icon-192.png', '/icon-512.png',
 ];

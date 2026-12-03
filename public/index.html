@@ -7,10 +7,10 @@
   <meta name="description" content="A Pomodoro timer and shared study rooms.">
   <link rel="icon" href="/icon-192.png">
   <link rel="apple-touch-icon" href="/icon-192.png">
-  <link rel="manifest" href="/assets/4/manifest.webmanifest">
+  <link rel="manifest" href="/assets/5/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/assets/4/dashboard-tools.css">
-  <script type="module" src="/assets/4/focus-ui.mjs"></script>
+  <link rel="stylesheet" href="/assets/5/dashboard-tools.css">
+  <script type="module" src="/assets/5/focus-ui.mjs"></script>
   <title>Ora — Timer and study rooms</title>
 </head>
 <body>
@@ -31,27 +31,33 @@
         <p class="date" id="date"></p>
         <h1>Focus space</h1>
       </div>
-      <time class="clock" id="clock" aria-label="Local time" hidden></time>
+      <div class="page-actions">
+        <time class="clock" id="clock" aria-label="Local time" hidden></time>
+        <button type="button" class="button button-accent focus-launch" id="quiet-open">Focus mode</button>
+      </div>
     </div>
 
     <div class="dashboard">
-      <section class="focus-card clock-only" id="focus-card" aria-label="Study timer">
-        <div class="phase-switch" id="phases" role="group" aria-label="Pomodoro phase" hidden>
-          <button type="button" data-command="focus" aria-pressed="true">Focus</button>
-          <button type="button" data-command="short" aria-pressed="false">Short break</button>
-          <button type="button" data-command="long" aria-pressed="false">Long break</button>
-        </div>
-        <div class="timer-ring" id="timer-ring">
-          <span class="timer-value" id="timer" role="timer" aria-label="Local time"></span>
-        </div>
-        <p class="timer-status" id="timer-status" role="status" hidden></p>
+      <div class="focus-workspace">
+        <section class="focus-card clock-only" id="focus-card" aria-label="Study timer">
+          <div class="phase-switch" id="phases" role="group" aria-label="Pomodoro phase" hidden>
+            <button type="button" data-command="focus" aria-pressed="true">Focus</button>
+            <button type="button" data-command="short" aria-pressed="false">Short break</button>
+            <button type="button" data-command="long" aria-pressed="false">Long break</button>
+          </div>
+          <div class="timer-ring" id="timer-ring">
+            <span class="timer-value" id="timer" role="timer" aria-label="Local time"></span>
+          </div>
+          <p class="timer-status" id="timer-status" role="status" hidden></p>
 
-        <div id="pomodoro-actions" class="timer-actions" role="group" aria-label="Pomodoro controls" hidden>
-          <button class="timer-secondary" type="button" data-command="reset" title="Reset timer" aria-label="Reset timer">↺</button>
-          <button class="timer-primary" type="button" data-command="start" id="start">Start</button>
-          <button class="timer-secondary next" type="button" data-command="next" title="Skip to the next phase" aria-label="Skip to the next phase">▷▏</button>
-        </div>
-      </section>
+          <div id="pomodoro-actions" class="timer-actions" role="group" aria-label="Pomodoro controls" hidden>
+            <button class="timer-secondary" type="button" data-command="reset" title="Reset timer" aria-label="Reset timer">↺</button>
+            <button class="timer-primary" type="button" data-command="start" id="start">Start</button>
+            <button class="timer-secondary next" type="button" data-command="next" title="Skip to the next phase" aria-label="Skip to the next phase">▷▏</button>
+          </div>
+        </section>
+        <blockquote class="dashboard-quote" id="dashboard-quote" hidden></blockquote>
+      </div>
 
       <aside class="sidebar">
         <section class="side-card room-card" aria-labelledby="room-heading">
@@ -61,7 +67,7 @@
           </div>
           <div id="room-entry">
             <p>Invite friends and study with a shared timer.</p>
-            <button type="button" class="button button-accent full" id="create-open">Create a room</button>
+            <button type="button" class="button button-outline full" id="create-open">Create a room</button>
             <button type="button" class="button button-outline full" id="join-open">Join with a link</button>
           </div>
           <div id="room-active" hidden>
@@ -201,16 +207,60 @@
   </dialog>
 
   <dialog id="settings" aria-labelledby="settings-title">
+    <div class="dialog-heading">
+      <h2 id="settings-title">Settings</h2>
+      <button class="close-button" type="button" data-close aria-label="Close">×</button>
+    </div>
     <form id="settings-form">
+      <fieldset class="settings-fields">
+        <legend>Personal timer</legend>
+        <label>Focus <span>minutes</span><input name="focus" type="number" min="1" max="180" required></label>
+        <label>Short break <span>minutes</span><input name="short" type="number" min="1" max="180" required></label>
+        <label>Long break <span>minutes</span><input name="long" type="number" min="1" max="180" required></label>
+      </fieldset>
+      <button class="button button-outline full" type="submit">Save timer settings</button>
+    </form>
+    <details class="quote-settings" id="quote-settings">
+      <summary>Quotes</summary>
+      <form id="quote-form">
+        <label for="quote-choice">Dashboard quote</label>
+        <select id="quote-choice" name="choice">
+          <option value="0">Come back to this one thing.</option>
+          <option value="1">Give this moment your attention.</option>
+          <option value="2">Start with what’s in front of you.</option>
+          <option value="3">Leave room for a little stillness.</option>
+          <option value="custom">Custom quote</option>
+          <option value="off">Hide quote</option>
+        </select>
+        <label id="custom-quote-field" hidden>Your quote
+          <textarea id="custom-quote" name="custom" maxlength="180" rows="3"></textarea>
+        </label>
+        <button class="button button-outline full" type="submit">Save quote</button>
+        <p class="notice" id="quote-notice" role="status" hidden></p>
+      </form>
+    </details>
+  </dialog>
+
+  <dialog id="quiet-setup" aria-labelledby="quiet-title" aria-describedby="quiet-description">
+    <form id="quiet-form">
       <div class="dialog-heading">
-        <h2 id="settings-title">Personal timer settings</h2>
+        <h2 id="quiet-title">Focus mode</h2>
         <button class="close-button" type="button" data-close aria-label="Close">×</button>
       </div>
-      <label>Focus <span>minutes</span><input name="focus" type="number" min="1" max="180" required></label>
-      <label>Short break <span>minutes</span><input name="short" type="number" min="1" max="180" required></label>
-      <label>Long break <span>minutes</span><input name="long" type="number" min="1" max="180" required></label>
-      <button class="button button-accent full" type="submit">Save</button>
+      <p class="help-text" id="quiet-description">The screen stays black until your session ends. Press Esc or tap twice to leave early.</p>
+      <label>Duration <span>minutes</span><input name="duration" type="number" min="5" max="180" value="5" required></label>
+      <details class="focus-audio" id="quiet-audio">
+        <summary>Local music</summary>
+        <label for="quiet-files">Choose audio files</label>
+        <input id="quiet-files" type="file" accept="audio/*,.mp3,.ogg,.flac,.wav,.m4a,.opus" multiple>
+        <label class="inline-check"><input id="quiet-music" type="checkbox" disabled> Play local music during focus</label>
+      </details>
+      <button class="button button-accent full" type="submit">Begin focus</button>
     </form>
+  </dialog>
+
+  <dialog class="quiet-screen" id="quiet-screen" aria-label="Focus session in progress">
+    <button class="quiet-exit" id="quiet-exit" type="button" aria-label="End focus session" autofocus></button>
   </dialog>
 
   <dialog id="room-dialog" aria-labelledby="room-dialog-title">

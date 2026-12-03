@@ -35,7 +35,7 @@ const activeMembers = database.prepare(
 );
 const STATIC = new Set([
   'index.html', 'focus-ui.mjs', 'timer.mjs', 'styles.css', 'sw.js', 'manifest.webmanifest',
-  'account-ui.mjs', 'tools-ui.mjs', 'dashboard-tools.css',
+  'account-ui.mjs', 'tools-ui.mjs', 'workspace-ui.mjs', 'dashboard-tools.css',
   'montagne.webp', 'icon-192.png', 'icon-512.png',
 ]);
 const contentTypes = {
@@ -188,7 +188,7 @@ const server = createServer(async (request, response) => {
       return await accountApi(request, response, pathname);
     }
     if (pathname.startsWith('/api/')) return await api(request, response, pathname);
-    const file = pathname === '/' ? 'index.html' : pathname.replace(/^\/(?:assets\/4\/)?/, '');
+    const file = pathname === '/' ? 'index.html' : pathname.replace(/^\/(?:assets\/[45]\/)?/, '');
     if (!STATIC.has(file) || !['GET', 'HEAD'].includes(request.method)) {
       throw new RequestError(404, 'Page not found.');
     }
