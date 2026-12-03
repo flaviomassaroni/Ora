@@ -188,7 +188,7 @@ const server = createServer(async (request, response) => {
       return await accountApi(request, response, pathname);
     }
     if (pathname.startsWith('/api/')) return await api(request, response, pathname);
-    const file = pathname === '/' ? 'index.html' : pathname.replace(/^\/(?:assets\/[45]\/)?/, '');
+    const file = pathname === '/' ? 'index.html' : pathname.replace(/^\/(?:assets\/[4-9]\/)?/, '');
     if (!STATIC.has(file) || !['GET', 'HEAD'].includes(request.method)) {
       throw new RequestError(404, 'Page not found.');
     }

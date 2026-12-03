@@ -1,7 +1,7 @@
-const cacheName = 'ora-6';
-const assets = '/assets/5';
+const cacheName = 'ora-14';
+const assets = '/assets/9';
 const shell = [
-  '/', '/styles.css', `${assets}/dashboard-tools.css`, `${assets}/focus-ui.mjs`,
+  '/', `${assets}/styles.css`, `${assets}/dashboard-tools.css?v=3`, `${assets}/focus-ui.mjs?v=3`,
   `${assets}/timer.mjs`, `${assets}/account-ui.mjs`, `${assets}/tools-ui.mjs`, `${assets}/workspace-ui.mjs`,
   `${assets}/manifest.webmanifest`,
   '/montagne.webp', '/icon-192.png', '/icon-512.png',
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
         return (await cached('/')) ?? Response.error();
       }
     })());
-  } else if (shell.includes(url.pathname)) {
+  } else if (shell.includes(url.pathname + url.search)) {
     event.respondWith((async () => (await cached(request)) ?? fetch(request))());
   }
 });

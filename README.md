@@ -16,17 +16,17 @@ Run the test suite with `node --test`.
 
 ## Personal workspace
 
-- **Endless** opens directly to the local clock with seconds. Choose **Pomodoro** in the bottom bar for configurable focus and break sessions. Reopening the dashboard restores a running or paused Pomodoro.
+- **Endless** opens directly to the local clock with seconds. Choose **Pomodoro** in the bottom bar and press **Start** to run a full cycle. Focus blocks and short breaks alternate automatically, and the cycle stops after its final long break. Settings lets you change the Pomodoros per cycle (four by default) and each phase duration. **Pause** and **Resume** keep your place in the cycle. **Stop** ends it. Reopening the dashboard restores a running or paused cycle.
 - **Focus mode** opens a black screen for 5 minutes or a custom duration up to 180 minutes. You can play local music during the session. The screen returns to the dashboard when time is up. Press Esc or tap twice to leave early.
 - **Quotes** in Settings lets you choose a preset, save your own quote, or hide the dashboard quote. Quotes are saved in the current browser.
 - **Account** supports registration and sign-in with a username and password. Sign in to the same account on the same server from multiple browsers to sync statistics. Offline sessions sync when your browser reconnects. You can import guest statistics collected on the current browser.
-- **Statistics** shows sessions, focus minutes, and break minutes for today, the last 7 days, or the last 30 days.
+- **Statistics**, in the top-left workspace menu, shows sessions, focus minutes, and break minutes for today, the last 7 days, or the last 30 days.
 - **Tasks** and **Notes** are saved in the current browser. The task list counts open tasks and shows completion progress. The notepad counts words and characters.
 - **Music** plays audio files selected from your device. **Repeat when finished** loops either the track or the playlist. The files stay on your device. The selection lasts until you close or reload the page.
 
 ## Testing with two browsers
 
-1. Create a room and open its invite link in another browser profile.
+1. Open the top-left workspace menu, create a room, and open its invite link in another browser profile.
 2. Join with a different name. Both participants should appear in the room.
 3. Start the timer from the first profile. The second profile receives the new countdown on its next update, within 2.5 seconds. Try pausing and resuming it.
 

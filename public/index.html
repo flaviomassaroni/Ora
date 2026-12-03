@@ -7,18 +7,24 @@
   <meta name="description" content="A Pomodoro timer and shared study rooms.">
   <link rel="icon" href="/icon-192.png">
   <link rel="apple-touch-icon" href="/icon-192.png">
-  <link rel="manifest" href="/assets/5/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/assets/5/dashboard-tools.css">
-  <script type="module" src="/assets/5/focus-ui.mjs"></script>
+  <link rel="manifest" href="/assets/9/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/9/styles.css">
+  <link rel="stylesheet" href="/assets/9/dashboard-tools.css?v=3">
+  <script type="module" src="/assets/9/focus-ui.mjs?v=3"></script>
   <title>Ora — Timer and study rooms</title>
 </head>
 <body>
   <header class="topbar shell">
-    <a class="brand" href="/" aria-label="Ora, home">
-      <img src="/icon-192.png" width="32" height="32" alt="">
-      <span>ora<span class="brand-dot">.</span></span>
-    </a>
+    <div class="topbar-leading">
+      <button class="menu-trigger" id="workspace-open" type="button" aria-label="Open workspace menu" aria-haspopup="dialog" aria-controls="workspace-menu" aria-expanded="false">
+        <span class="menu-lines" aria-hidden="true"></span>
+        Menu
+      </button>
+      <a class="brand" href="/" aria-label="Ora, home">
+        <img src="/icon-192.png" width="32" height="32" alt="">
+        <span>ora<span class="brand-dot">.</span></span>
+      </a>
+    </div>
     <div class="top-actions">
       <button class="text-button" id="install" type="button" hidden>Install</button>
       <button class="text-button account-button" id="account-open" type="button">Account</button>
@@ -28,76 +34,78 @@
   <main class="shell">
     <div class="page-heading">
       <div>
-        <p class="date" id="date"></p>
+        <div class="date-line">
+          <p class="date" id="date"></p>
+          <time class="clock" id="clock" aria-label="Local time" hidden></time>
+        </div>
         <h1>Focus space</h1>
       </div>
-      <div class="page-actions">
-        <time class="clock" id="clock" aria-label="Local time" hidden></time>
-        <button type="button" class="button button-accent focus-launch" id="quiet-open">Focus mode</button>
-      </div>
+      <button type="button" class="button button-accent focus-launch" id="quiet-open">Focus mode</button>
     </div>
 
     <div class="dashboard">
-      <div class="focus-workspace">
-        <section class="focus-card clock-only" id="focus-card" aria-label="Study timer">
-          <div class="phase-switch" id="phases" role="group" aria-label="Pomodoro phase" hidden>
-            <button type="button" data-command="focus" aria-pressed="true">Focus</button>
-            <button type="button" data-command="short" aria-pressed="false">Short break</button>
-            <button type="button" data-command="long" aria-pressed="false">Long break</button>
-          </div>
-          <div class="timer-ring" id="timer-ring">
-            <span class="timer-value" id="timer" role="timer" aria-label="Local time"></span>
-          </div>
-          <p class="timer-status" id="timer-status" role="status" hidden></p>
-
-          <div id="pomodoro-actions" class="timer-actions" role="group" aria-label="Pomodoro controls" hidden>
-            <button class="timer-secondary" type="button" data-command="reset" title="Reset timer" aria-label="Reset timer">↺</button>
+      <section class="focus-card clock-only" id="focus-card" aria-label="Study timer">
+        <div class="phase-switch" id="phases" role="group" aria-label="Pomodoro phase" inert>
+          <button type="button" data-command="focus" aria-pressed="true">Focus</button>
+          <button type="button" data-command="short" aria-pressed="false">Short break</button>
+          <button type="button" data-command="long" aria-pressed="false">Long break</button>
+        </div>
+        <div class="timer-ring" id="timer-ring">
+          <span class="timer-value" id="timer" role="timer" aria-label="Local time"></span>
+        </div>
+        <div class="timer-tray" id="timer-tray" inert>
+          <p class="timer-status" id="timer-status" role="status"></p>
+          <div id="pomodoro-actions" class="timer-actions" role="group" aria-label="Pomodoro controls">
+            <button class="timer-secondary" type="button" data-command="reset" title="Stop timer" aria-label="Stop timer">■</button>
             <button class="timer-primary" type="button" data-command="start" id="start">Start</button>
             <button class="timer-secondary next" type="button" data-command="next" title="Skip to the next phase" aria-label="Skip to the next phase">▷▏</button>
           </div>
-        </section>
-        <blockquote class="dashboard-quote" id="dashboard-quote" hidden></blockquote>
-      </div>
-
-      <aside class="sidebar">
-        <section class="side-card room-card" aria-labelledby="room-heading">
-          <div class="card-title">
-            <span class="card-icon room-icon" aria-hidden="true"><i></i><i></i></span>
-            <h2 id="room-heading">Study rooms</h2>
-          </div>
-          <div id="room-entry">
-            <p>Invite friends and study with a shared timer.</p>
-            <button type="button" class="button button-outline full" id="create-open">Create a room</button>
-            <button type="button" class="button button-outline full" id="join-open">Join with a link</button>
-          </div>
-          <div id="room-active" hidden>
-            <h3 id="room-title"></h3>
-            <p class="room-connection" id="room-status" role="status"></p>
-            <ul id="people" class="people" aria-label="Participants"></ul>
-            <button type="button" class="button button-accent full" id="copy-invite">Copy invite link</button>
-            <div class="invite-field" id="invite-field" hidden>
-              <label for="invite-link">Invite link</label>
-              <input id="invite-link" readonly>
-            </div>
-            <button type="button" class="button button-outline full" id="leave">Leave room</button>
-          </div>
-          <p class="notice" id="room-notice" role="status" hidden></p>
-        </section>
-
-        <section class="side-card stats-card" aria-labelledby="stats-heading">
-          <div class="card-title">
-            <span class="card-icon stats-icon" aria-hidden="true"><i></i><i></i><i></i></span>
-            <h2 id="stats-heading">Your focus today</h2>
-          </div>
-          <div class="stats">
-            <div><strong id="session-count">0</strong><span>Personal sessions</span></div>
-            <div><strong id="minute-count">0</strong><span>Focus minutes</span></div>
-          </div>
-          <button type="button" class="button button-outline full stats-open" id="stats-open">View statistics</button>
-        </section>
-      </aside>
+        </div>
+      </section>
+      <blockquote class="dashboard-quote" id="dashboard-quote" hidden></blockquote>
     </div>
   </main>
+
+  <dialog class="workspace-drawer" id="workspace-menu" aria-labelledby="workspace-title">
+    <div class="dialog-heading">
+      <h2 id="workspace-title">Workspace</h2>
+      <button class="close-button" id="workspace-close" type="button" aria-label="Close workspace menu">×</button>
+    </div>
+
+    <section class="drawer-section" aria-labelledby="room-heading">
+      <h3 id="room-heading">Study rooms</h3>
+      <div id="room-entry">
+        <p class="help-text">Invite friends and study with a shared timer.</p>
+        <div class="room-actions">
+          <button type="button" class="button button-outline" id="create-open">Create a room</button>
+          <button type="button" class="button button-outline" id="join-open">Join with a link</button>
+        </div>
+      </div>
+      <div id="room-active" hidden>
+        <p class="room-name" id="room-title"></p>
+        <p class="room-connection" id="room-status" role="status"></p>
+        <ul id="people" class="people" aria-label="Participants"></ul>
+        <div class="room-actions">
+          <button type="button" class="button button-accent" id="copy-invite">Copy invite link</button>
+          <button type="button" class="button button-outline" id="leave">Leave room</button>
+        </div>
+        <div class="invite-field" id="invite-field" hidden>
+          <label for="invite-link">Invite link</label>
+          <input id="invite-link" readonly>
+        </div>
+      </div>
+      <p class="notice" id="room-notice" role="status" hidden></p>
+    </section>
+
+    <section class="drawer-section" aria-labelledby="stats-heading">
+      <h3 id="stats-heading">Your focus today</h3>
+      <div class="stats stats-summary">
+        <div><strong id="session-count">0</strong><span>Personal sessions</span></div>
+        <div><strong id="minute-count">0</strong><span>Focus minutes</span></div>
+      </div>
+      <button type="button" class="text-button stats-open" id="stats-open">View statistics</button>
+    </section>
+  </dialog>
 
   <div class="dock" aria-label="Study tools">
     <div class="shell dock-inner">
@@ -217,6 +225,7 @@
         <label>Focus <span>minutes</span><input name="focus" type="number" min="1" max="180" required></label>
         <label>Short break <span>minutes</span><input name="short" type="number" min="1" max="180" required></label>
         <label>Long break <span>minutes</span><input name="long" type="number" min="1" max="180" required></label>
+        <label>Pomodoros per cycle<input name="cycles" type="number" min="1" max="100" required></label>
       </fieldset>
       <button class="button button-outline full" type="submit">Save timer settings</button>
     </form>

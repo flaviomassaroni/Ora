@@ -187,7 +187,7 @@ export function setupAccount({ element, request, notice, read, write, guestDays,
     const saved = owner ? readProfile(owner) : null;
     const days = saved?.days ?? guestDays();
     const previous = dayAt(days, day);
-    if (previous.lastEnd === deadline) return;
+    if (previous.lastEnd >= deadline) return;
     days[day] = { ...addDays(previous, increment), lastEnd: deadline };
     if (owner) {
       write(profileKey(owner), saved);

@@ -49,6 +49,7 @@ function writeStored(storage, key, value) {
 function readLocal() {
   const saved = readStored(localStorage, localKey);
   if (validDurations(saved?.durations) && saved.timer && saved.days) {
+    saved.durations.cycles ??= defaults.cycles;
     saved.timer.total ??= saved.durations[saved.timer.phase] * 60_000;
     return saved;
   }
@@ -87,17 +88,17 @@ function enableChime() {
 
 function settleLocal(now) {
   const previous = local.timer;
-  const timer = settleTimer(previous, now);
-  if (timer === previous) return;
-  local.timer = timer;
-  account.record(previous, local.timerOwner);
+  if (previous.deadline === null || previous.deadline > now) return;
+  const completed = [];
+  local.timer = settleTimer(previous, now, (phase) => completed.push(phase));
+  for (const phase of completed) account.record(phase, local.timerOwner);
   writeStored(localStorage, localKey, local);
   if (!membership) playChime();
 }
 
 function pomodoroInProgress(timer) {
-  if (timer.deadline !== null) return timer.deadline > Date.now();
-  return timer.remaining > 0 && timer.remaining < timer.total;
+  const current = settleTimer(timer, Date.now());
+  return current.deadline !== null || (current.remaining > 0 && (current.plan || current.remaining < current.total));
 }
 
 function countdownText(seconds) {
@@ -117,9 +118,8 @@ function render() {
   const endless = !membership && personalMode === 'endless';
   element('focus-card').classList.toggle('clock-only', endless);
   element('clock').hidden = endless;
-  element('phases').hidden = endless;
-  element('timer-status').hidden = endless;
-  element('pomodoro-actions').hidden = endless;
+  element('phases').inert = endless;
+  element('timer-tray').inert = endless;
   element('timer').setAttribute('aria-label', endless ? 'Local time' : 'Time remaining');
   element('pomodoro-mode').setAttribute('aria-pressed', String(!endless));
   element('endless-mode').setAttribute('aria-pressed', String(endless));
@@ -131,27 +131,35 @@ function render() {
     return;
   }
 
-  const active = room?.timer ?? local.timer;
-  const left = remainingTime(active, room ? now + clockOffset : now);
-  if (room && active.deadline !== null && left === 0 && lastSharedDeadline !== active.deadline) {
-    lastSharedDeadline = active.deadline;
+  const timerNow = room ? now + clockOffset : now;
+  const active = room ? settleTimer(room.timer, timerNow) : local.timer;
+  const left = remainingTime(active, timerNow);
+  if (room?.timer.deadline && room.timer.deadline <= timerNow && lastSharedDeadline !== room.timer.deadline) {
+    lastSharedDeadline = room.timer.deadline;
     playChime();
   }
   setText(element('timer'), countdownText(Math.ceil(left / 1000)));
   element('timer-ring').style.setProperty('--progress', `${1 - left / active.total}turn`);
 
   const running = Boolean(active.deadline && left > 0);
-  const atStart = left === active.total;
-  const status = running ? 'Timer running' : left === 0 ? 'Time is up' : atStart ? 'Ready to start' : 'Paused';
+  const inCycle = Boolean(active.plan && left > 0);
+  const cycleComplete = Boolean(active.plan && left === 0);
+  const atStart = left === active.total && !inCycle;
+  const cycleLabel = inCycle
+    ? `Pomodoro ${active.phase === 'focus' ? active.completed + 1 : active.completed} of ${active.plan.cycles}`
+    : '';
+  let status = running ? 'Timer running' : left === 0 ? 'Time is up' : atStart ? 'Ready to start' : 'Paused';
+  if (cycleComplete) status = 'Cycle complete';
+  if (inCycle) status = running ? cycleLabel : `Paused · ${cycleLabel}`;
   setText(element('timer-status'), status);
   const canControl = !membership || Boolean(room?.host && connected);
   for (const button of commandButtons) {
     const phaseButton = Object.hasOwn(phases, button.dataset.command);
-    button.disabled = !canControl || timerBusy || (phaseButton && running);
+    button.disabled = !canControl || timerBusy || (phaseButton && (running || inCycle));
     if (phaseButton) button.setAttribute('aria-pressed', String(active.phase === button.dataset.command));
   }
-  startButton.dataset.command = running ? 'pause' : left === 0 ? 'next' : 'start';
-  setText(startButton, running ? 'Pause' : left === 0 ? 'Continue' : atStart ? 'Start' : 'Resume');
+  startButton.dataset.command = running ? 'pause' : left === 0 && !cycleComplete ? 'next' : 'start';
+  setText(startButton, running ? 'Pause' : cycleComplete ? 'Start again' : left === 0 ? 'Continue' : atStart ? 'Start' : 'Resume');
 }
 
 function inviteUrl(id) {
@@ -220,8 +228,8 @@ function displayRoom() {
 function applyRoom(data, started) {
   if (room && (data.revision < room.revision || data.serverTime < room.serverTime)) return;
   const previousDeadline = room?.timer.deadline;
-  if (previousDeadline && previousDeadline <= data.serverTime && data.timer.remaining === 0 &&
-      data.timer.phase === room.timer.phase && lastSharedDeadline !== previousDeadline) {
+  if (previousDeadline && previousDeadline <= data.serverTime && data.timer.deadline !== previousDeadline &&
+      lastSharedDeadline !== previousDeadline) {
     lastSharedDeadline = previousDeadline;
     playChime();
   }
@@ -281,7 +289,8 @@ async function runCommand(command) {
   if (!membership) {
     const now = Date.now();
     settleLocal(now);
-    if (command === 'start' && (local.timer.remaining === local.timer.total || local.timer.remaining === 0)) {
+    if (command === 'start' && (local.timer.remaining === 0 ||
+        (!local.timer.plan && local.timer.remaining === local.timer.total))) {
       local.timerOwner = account.user();
     }
     local.timer = changeTimer(local.timer, local.durations, command, now);
@@ -332,7 +341,7 @@ element('endless-mode').addEventListener('click', () => {
 });
 
 element('settings-open').addEventListener('click', () => {
-  for (const phase of Object.keys(phases)) settingsForm.elements[phase].value = local.durations[phase];
+  for (const field of Object.keys(defaults)) settingsForm.elements[field].value = local.durations[field];
   element('settings').showModal();
 });
 
@@ -342,7 +351,7 @@ settingsForm.addEventListener('submit', (event) => {
   if (!validDurations(durations)) return;
   settleLocal(Date.now());
   const timer = local.timer;
-  if (timer.deadline === null && timer.remaining === timer.total) {
+  if (!timer.plan && timer.deadline === null && timer.remaining === timer.total) {
     local.timer = newTimer(durations, timer.phase, timer.completed);
   }
   local.durations = durations;
@@ -442,6 +451,39 @@ element('leave').addEventListener('click', async () => {
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }
+
+const workspaceButton = element('workspace-open');
+const workspaceMenu = element('workspace-menu');
+workspaceButton.addEventListener('click', () => {
+  if (workspaceMenu.open) return;
+  workspaceMenu.showModal();
+  // Apply the off-screen layout before starting the slide.
+  workspaceMenu.getBoundingClientRect();
+  workspaceMenu.classList.add('is-visible');
+  workspaceButton.setAttribute('aria-expanded', 'true');
+});
+
+async function closeWorkspaceMenu() {
+  if (!workspaceMenu.classList.contains('is-visible')) return;
+  workspaceMenu.classList.remove('is-visible');
+  const slide = workspaceMenu.getAnimations().find((animation) => animation.transitionProperty === 'transform');
+  if (slide) await slide.finished.catch(() => {});
+  workspaceMenu.close();
+}
+
+element('workspace-close').addEventListener('click', closeWorkspaceMenu);
+workspaceMenu.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  void closeWorkspaceMenu();
+});
+workspaceMenu.addEventListener('close', () => workspaceButton.setAttribute('aria-expanded', 'false'));
+workspaceMenu.addEventListener('click', (event) => {
+  if (event.target !== workspaceMenu) return;
+  const { top, right, bottom, left } = workspaceMenu.getBoundingClientRect();
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+    void closeWorkspaceMenu();
+  }
+});
 
 window.addEventListener('storage', (event) => {
   if (event.key === localKey) {
