@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <meta name="description" content="A Pomodoro timer and shared study rooms.">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/assets/4/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/assets/4/dashboard-tools.css">
+  <script type="module" src="/assets/4/focus-ui.mjs"></script>
+  <title>Ora — Timer and study rooms</title>
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="brand" href="/" aria-label="Ora, home">
+      <img src="/icon-192.png" width="32" height="32" alt="">
+      <span>ora<span class="brand-dot">.</span></span>
+    </a>
+    <div class="top-actions">
+      <button class="text-button" id="install" type="button" hidden>Install</button>
+      <button class="text-button account-button" id="account-open" type="button">Account</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="page-heading">
+      <div>
+        <p class="date" id="date"></p>
+        <h1>Focus space</h1>
+      </div>
+      <time class="clock" id="clock" aria-label="Local time" hidden></time>
+    </div>
+
+    <div class="dashboard">
+      <section class="focus-card clock-only" id="focus-card" aria-label="Study timer">
+        <div class="phase-switch" id="phases" role="group" aria-label="Pomodoro phase" hidden>
+          <button type="button" data-command="focus" aria-pressed="true">Focus</button>
+          <button type="button" data-command="short" aria-pressed="false">Short break</button>
+          <button type="button" data-command="long" aria-pressed="false">Long break</button>
+        </div>
+        <div class="timer-ring" id="timer-ring">
+          <span class="timer-value" id="timer" role="timer" aria-label="Local time"></span>
+        </div>
+        <p class="timer-status" id="timer-status" role="status" hidden></p>
+
+        <div id="pomodoro-actions" class="timer-actions" role="group" aria-label="Pomodoro controls" hidden>
+          <button class="timer-secondary" type="button" data-command="reset" title="Reset timer" aria-label="Reset timer">↺</button>
+          <button class="timer-primary" type="button" data-command="start" id="start">Start</button>
+          <button class="timer-secondary next" type="button" data-command="next" title="Skip to the next phase" aria-label="Skip to the next phase">▷▏</button>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="side-card room-card" aria-labelledby="room-heading">
+          <div class="card-title">
+            <span class="card-icon room-icon" aria-hidden="true"><i></i><i></i></span>
+            <h2 id="room-heading">Study rooms</h2>
+          </div>
+          <div id="room-entry">
+            <p>Invite friends and study with a shared timer.</p>
+            <button type="button" class="button button-accent full" id="create-open">Create a room</button>
+            <button type="button" class="button button-outline full" id="join-open">Join with a link</button>
+          </div>
+          <div id="room-active" hidden>
+            <h3 id="room-title"></h3>
+            <p class="room-connection" id="room-status" role="status"></p>
+            <ul id="people" class="people" aria-label="Participants"></ul>
+            <button type="button" class="button button-accent full" id="copy-invite">Copy invite link</button>
+            <div class="invite-field" id="invite-field" hidden>
+              <label for="invite-link">Invite link</label>
+              <input id="invite-link" readonly>
+            </div>
+            <button type="button" class="button button-outline full" id="leave">Leave room</button>
+          </div>
+          <p class="notice" id="room-notice" role="status" hidden></p>
+        </section>
+
+        <section class="side-card stats-card" aria-labelledby="stats-heading">
+          <div class="card-title">
+            <span class="card-icon stats-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+            <h2 id="stats-heading">Your focus today</h2>
+          </div>
+          <div class="stats">
+            <div><strong id="session-count">0</strong><span>Personal sessions</span></div>
+            <div><strong id="minute-count">0</strong><span>Focus minutes</span></div>
+          </div>
+          <button type="button" class="button button-outline full stats-open" id="stats-open">View statistics</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="dock" aria-label="Study tools">
+    <div class="shell dock-inner">
+      <div class="dock-group">
+        <button type="button" class="dock-button" popovertarget="tasks-panel">
+          <span aria-hidden="true">☑</span> Tasks <span class="task-count" id="task-count" hidden></span>
+        </button>
+        <button type="button" class="dock-button" popovertarget="music-panel"><span aria-hidden="true">♫</span> Music</button>
+        <button type="button" class="dock-button" popovertarget="notes-panel"><span aria-hidden="true">✎</span> Notes</button>
+      </div>
+      <div class="dock-group">
+        <div class="mode-switch" role="group" aria-label="Personal mode">
+          <button type="button" id="pomodoro-mode" aria-pressed="false">Pomodoro</button>
+          <button type="button" id="endless-mode" aria-pressed="true">Endless</button>
+        </div>
+        <button type="button" class="dock-button dock-icon" id="settings-open" title="Settings" aria-label="Settings">⚙</button>
+        <button type="button" class="dock-button dock-icon" id="fullscreen" title="Full screen" aria-label="Full screen" aria-pressed="false">⛶</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="tool-panel" id="tasks-panel" popover aria-labelledby="tasks-title">
+    <div class="dialog-heading">
+      <h2 id="tasks-title">Tasks</h2>
+      <button class="close-button" type="button" popovertarget="tasks-panel" popovertargetaction="hide" aria-label="Close tasks">×</button>
+    </div>
+    <div class="task-progress" id="task-progress" hidden>
+      <span id="task-summary"></span>
+      <progress id="task-meter" aria-label="Completed tasks"></progress>
+    </div>
+    <ul class="task-list" id="task-list" aria-label="Task list"></ul>
+    <form class="task-form" id="task-form">
+      <label for="task-label">New task</label>
+      <div class="inline-fields">
+        <input id="task-label" name="label" maxlength="120" placeholder="e.g. Review chapter 3" required>
+        <button type="submit" class="button button-accent">Add</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="tool-panel" id="notes-panel" popover aria-labelledby="notes-title">
+    <div class="dialog-heading">
+      <h2 id="notes-title">Notes</h2>
+      <button class="close-button" type="button" popovertarget="notes-panel" popovertargetaction="hide" aria-label="Close notes">×</button>
+    </div>
+    <textarea id="notes" aria-label="Write a note" maxlength="100000" rows="8" placeholder="Write here…" spellcheck="true"></textarea>
+    <div class="panel-footer">
+      <span id="note-count"></span><span id="note-save-status" role="status">Saved in this browser</span>
+    </div>
+  </section>
+
+  <section class="tool-panel" id="music-panel" popover aria-labelledby="music-title">
+    <div class="dialog-heading">
+      <h2 id="music-title">Local music</h2>
+      <button class="close-button" type="button" popovertarget="music-panel" popovertargetaction="hide" aria-label="Close music">×</button>
+    </div>
+    <label for="music-files">Choose one or more audio files</label>
+    <input id="music-files" type="file" accept="audio/*,.mp3,.ogg,.flac,.wav,.m4a,.opus" multiple>
+    <div id="music-player" hidden>
+      <label for="music-tracks">Track</label>
+      <select id="music-tracks"></select>
+      <audio id="audio" aria-label="Music player" controls preload="metadata"></audio>
+      <label class="inline-check"><input id="music-loop" type="checkbox" checked> Repeat when finished</label>
+    </div>
+    <p class="notice" id="music-notice" role="status" hidden></p>
+  </section>
+
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <div class="dialog-heading">
+      <h2 id="account-title">Account</h2>
+      <button class="close-button" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <form id="account-form">
+      <label>Username<input name="username" minlength="3" maxlength="32" pattern="[a-zA-Z0-9._\-]{3,32}" title="Use letters, numbers, periods, hyphens, or underscores." autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required></label>
+      <div class="account-actions">
+        <button type="submit" class="button button-accent" id="account-submit">Sign in</button>
+        <button type="button" class="text-button" id="account-mode">Create an account</button>
+      </div>
+    </form>
+    <div id="account-profile" hidden>
+      <p class="account-user" id="account-user"></p>
+      <p class="help-text" id="sync-status" role="status"></p>
+      <button type="button" class="button button-outline full" id="stats-import">Import guest statistics</button>
+      <button type="button" class="button button-outline full" id="account-logout">Sign out</button>
+    </div>
+    <p class="notice" id="account-notice" role="status" hidden></p>
+  </dialog>
+
+  <dialog class="stats-dialog" id="stats-dialog" aria-labelledby="stats-title">
+    <div class="dialog-heading">
+      <h2 id="stats-title">Focus statistics</h2>
+      <button class="close-button" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <div class="stats-filters" role="group" aria-label="Period">
+      <button type="button" data-period="1" aria-pressed="true">Today</button>
+      <button type="button" data-period="7" aria-pressed="false">7 days</button>
+      <button type="button" data-period="30" aria-pressed="false">30 days</button>
+    </div>
+    <div class="stats stats-totals">
+      <div><strong id="period-sessions">0</strong><span>Sessions</span></div>
+      <div><strong id="period-focus">0</strong><span>Focus minutes</span></div>
+      <div><strong id="period-breaks">0</strong><span>Break minutes</span></div>
+    </div>
+    <ol class="stat-trend" id="stats-trend" aria-label="Focus minutes per day"></ol>
+    <p class="help-text" id="stats-source"></p>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <div class="dialog-heading">
+        <h2 id="settings-title">Personal timer settings</h2>
+        <button class="close-button" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <label>Focus <span>minutes</span><input name="focus" type="number" min="1" max="180" required></label>
+      <label>Short break <span>minutes</span><input name="short" type="number" min="1" max="180" required></label>
+      <label>Long break <span>minutes</span><input name="long" type="number" min="1" max="180" required></label>
+      <button class="button button-accent full" type="submit">Save</button>
+    </form>
+  </dialog>
+
+  <dialog id="room-dialog" aria-labelledby="room-dialog-title">
+    <form id="room-form">
+      <div class="dialog-heading">
+        <h2 id="room-dialog-title"></h2>
+        <button class="close-button" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <label>Your name<input name="name" maxlength="32" autocomplete="nickname" required></label>
+      <label id="title-label">Room name<input name="title" maxlength="60"></label>
+      <label id="link-label">Invite link<input name="link" inputmode="url" autocomplete="off"></label>
+      <p class="notice" id="dialog-notice" role="status" hidden></p>
+      <button class="button button-accent full" id="room-submit" type="submit"></button>
+    </form>
+  </dialog>
+</body>
+</html>

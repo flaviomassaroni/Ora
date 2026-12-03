@@ -1,0 +1,6 @@
+/data/
+/.agents/
+/.aws/
+/.codex/
+/.env
+/.env.*
